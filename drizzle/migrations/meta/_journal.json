@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795923372368,
+      "tag": "0000_scope_public_engagement_settings_and_article_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795923407372,
+      "tag": "0001_match_published_article_file_paths_exactly",
+      "breakpoints": true
+    }
+  ]
+}
