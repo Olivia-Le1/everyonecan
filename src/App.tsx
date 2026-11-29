@@ -16,7 +16,13 @@ import AllArticles from "./pages/AllArticles.tsx";
 // Preserve previously shared hash links while exposing crawlable page URLs.
 if (window.location.hash.startsWith("#/")) {
   const path = window.location.hash.slice(1);
-  if (!path.startsWith("//")) window.history.replaceState(null, "", path);
+  if (!path.startsWith("//")) {
+    window.history.replaceState(
+      null,
+      "",
+      import.meta.env.BASE_URL.replace(/\/$/, "") + path
+    );
+  }
 }
 
 const queryClient = new QueryClient();
@@ -27,7 +33,7 @@ const App = () => (
       <Toaster />
       <Sonner />
 
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<Auth />} />
