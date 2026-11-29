@@ -2,13 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
 import { ArticleEngagement } from "@/components/ArticleEngagement";
 
 const ArticleDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
 
   const [article, setArticle] = useState<any>(null);
 
@@ -65,29 +63,9 @@ const ArticleDetail = () => {
         {article.description}
       </p>
 
-      {/* 로그인한 경우만 본문 표시 */}
-      {user ? (
-        <div className="mt-8 whitespace-pre-line leading-relaxed">
-          {article.content}
-        </div>
-      ) : (
-        <div className="mt-10 p-8 rounded-[2rem] bg-secondary text-center">
-          <h2 className="text-2xl font-black mb-3">
-            Sign up to read the full article ✨
-          </h2>
-
-          <p className="text-muted-foreground mb-6">
-            Create an account to explore the complete story.
-          </p>
-
-          <button
-            onClick={() => navigate("/auth")}
-            className="px-6 py-3 rounded-full bg-pink text-white font-bold"
-          >
-            Sign up
-          </button>
-        </div>
-      )}
+      <div className="mt-8 whitespace-pre-line leading-relaxed">
+        {article.content}
+      </div>
 
       <ArticleEngagement articleId={article.id} />
 

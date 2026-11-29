@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 
 export interface Country {
@@ -12,15 +12,9 @@ export interface Country {
 }
 
 export const CountryCard = ({ c }: { c: Country }) => {
-  const navigate = useNavigate();
-
-  const handleClick = () => {
-    navigate(`/country/${encodeURIComponent(c.name)}`);
-  };
-
   return (
-    <button
-      onClick={handleClick}
+    <Link
+      to={`/country/${encodeURIComponent(c.name)}`}
       className={`group relative block w-full rounded-[2rem] p-6 sm:p-7 ${c.bg} shadow-soft hover-lift overflow-hidden text-left border-0 cursor-pointer`}
     >
       <div className="absolute top-5 right-5 size-9 rounded-full bg-white/70 backdrop-blur grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -52,6 +46,6 @@ export const CountryCard = ({ c }: { c: Country }) => {
           Explore →
         </span>
       </div>
-    </button>
+    </Link>
   );
 };

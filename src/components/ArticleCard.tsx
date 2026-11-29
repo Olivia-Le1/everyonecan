@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 export interface Article {
   id: string;
   image: string;
@@ -9,12 +9,10 @@ export interface Article {
 }
 
 export const ArticleCard = ({ a }: { a: Article }) => {
-  const navigate = useNavigate();
-
   return (
-<article
-  onClick={() => navigate(`/article/${a.id}`)}
-  className="group cursor-pointer hover-lift bg-white rounded-[2rem] overflow-hidden shadow-soft"
+<Link
+  to={`/article/${a.id}`}
+  className="group block cursor-pointer hover-lift bg-white rounded-[2rem] overflow-hidden shadow-soft"
 >
     <div className="relative aspect-[4/3] overflow-hidden">
       <img
@@ -35,6 +33,6 @@ export const ArticleCard = ({ a }: { a: Article }) => {
       </h3>
       <p className="mt-2 text-sm text-muted-foreground line-clamp-2 leading-relaxed">{a.description}</p>
     </div>
-  </article>
+  </Link>
   );
 };

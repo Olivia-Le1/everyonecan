@@ -7,3 +7,9 @@
 - [x] Update only the four selected security findings.
 
 Verification limitation: restored browser session redirects to sign-in, so signed-in heart/comment and administrator flows were not verified; no unrelated authentication changes made.
+
+# SEO corrections
+- [ ] Add and verify a sitemap covering public pages and published articles.
+- [ ] Add the homepage sharing URL; preview image awaits a public HTTPS image URL from the user.
+- [ ] Make published article bodies readable without login, as approved; keep draft access and comment permissions unchanged.
+- [ ] Verify navigation, update completed findings, and save changes.
