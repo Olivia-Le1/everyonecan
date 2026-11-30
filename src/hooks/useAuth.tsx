@@ -3,7 +3,6 @@ import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
 const ADMIN_EMAIL = "l01048666065@gmail.com";
-const ADMIN_CHECK_FLAG = "admin_session_checked";
 
 export const useAuth = () => {
   const [session, setSession] = useState<Session | null>(null);
@@ -12,48 +11,47 @@ export const useAuth = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const applyUser = (currentUser: User | null, currentSession: Session | null) => {
+    let active = true;
+
+    const checkAdminRole = async (currentUser: User | null) => {
+      if (!currentUser || currentUser.email?.toLowerCase() !== ADMIN_EMAIL) {
+        return false;
+      }
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", currentUser.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      return !error && data?.role === "admin";
+    };
+
+    const applySession = async (currentSession: Session | null) => {
+      const currentUser = currentSession?.user ?? null;
+      const admin = await checkAdminRole(currentUser);
+      if (!active) return;
       setSession(currentSession);
       setUser(currentUser);
-      setIsAdmin(currentUser?.email === ADMIN_EMAIL);
+      setIsAdmin(admin);
+      setLoading(false);
     };
 
-    const initAuth = async () => {
-      try {
-        const { data } = await supabase.auth.getSession();
-        const currentUser = data.session?.user ?? null;
-
-        // 이 브라우저 세션(탭)에서 아직 어드민 체크를 안 했다면
-        const alreadyChecked = sessionStorage.getItem(ADMIN_CHECK_FLAG);
-        if (!alreadyChecked) {
-          sessionStorage.setItem(ADMIN_CHECK_FLAG, "1");
-
-          if (currentUser?.email === ADMIN_EMAIL) {
-            // 어드민 계정이 자동으로 로그인된 상태면 강제 로그아웃
-            await supabase.auth.signOut();
-            applyUser(null, null);
-            setLoading(false);
-            return;
-          }
-        }
-
-        applyUser(currentUser, data.session);
-      } catch (error) {
+    supabase.auth
+      .getSession()
+      .then(({ data }) => applySession(data.session))
+      .catch((error) => {
         console.error("Auth init error:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    initAuth();
+        if (active) setLoading(false);
+      });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      applyUser(newSession?.user ?? null, newSession);
+      void applySession(newSession);
     });
 
     return () => {
+      active = false;
       subscription.unsubscribe();
     };
   }, []);
