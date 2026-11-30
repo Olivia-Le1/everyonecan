@@ -590,7 +590,7 @@ const Admin = () => {
             </div>
 
             <div className="mb-4">
-              <label className={label}>본문 (Content — 발행하면 모든 독자에게 표시)</label>
+              <label className={label}>본문 (Content — 로그인한 독자에게 표시)</label>
               <textarea
                 rows={30}
                 value={form.content}
