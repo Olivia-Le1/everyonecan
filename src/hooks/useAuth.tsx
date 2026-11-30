@@ -3,6 +3,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
 const ADMIN_EMAIL = "l01048666065@gmail.com";
+const ADMIN_CHECK_FLAG = "admin_session_checked";
 
 export const useAuth = () => {
   const [session, setSession] = useState<Session | null>(null);
@@ -36,13 +37,34 @@ export const useAuth = () => {
       setLoading(false);
     };
 
-    supabase.auth
-      .getSession()
-      .then(({ data }) => applySession(data.session))
-      .catch((error) => {
+    const initAuth = async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        const currentUser = data.session?.user ?? null;
+
+        const alreadyChecked = sessionStorage.getItem(ADMIN_CHECK_FLAG);
+        if (!alreadyChecked) {
+          sessionStorage.setItem(ADMIN_CHECK_FLAG, "1");
+          if (currentUser?.email?.toLowerCase() === ADMIN_EMAIL) {
+            await supabase.auth.signOut();
+            if (active) {
+              setSession(null);
+              setUser(null);
+              setIsAdmin(false);
+              setLoading(false);
+            }
+            return;
+          }
+        }
+
+        await applySession(data.session);
+      } catch (error) {
         console.error("Auth init error:", error);
         if (active) setLoading(false);
-      });
+      }
+    };
+
+    void initAuth();
 
     const {
       data: { subscription },
